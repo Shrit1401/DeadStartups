@@ -1,36 +1,13 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Data Source & Attribution
 
-## Getting Started
+This project is built on top of the archive at **[startups.rip](https://startups.rip)**, a community driven collection of startup postmortems. The site documents more than a hundred startups and analyzes why they failed, what mistakes were made, and what founders can learn from those outcomes.
 
-First, run the development server:
+While exploring the site, I reverse engineered how the data was structured and accessed. By inspecting the network activity and page structure, I discovered that each company’s information could be retrieved programmatically. I then collected the list of startups and extracted structured data for each one, including details such as company name, industry, status, and the full postmortem sections explaining the reasons behind the startup’s failure.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The extracted data was cleaned, organized, and converted into readable Markdown case studies so that each startup’s story can be explored in a simpler and more accessible format. This project essentially transforms raw web data into a clean interface that makes browsing and learning from failed startups easier.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+All credit for the research, writing, and original case studies belongs to the contributors and authors at **startups.rip**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+⚠️ This is a personal learning project created while experimenting with web data extraction and content structuring. No commercial use is intended. If you are the owner of any content published here and would like it removed, please reach out.
