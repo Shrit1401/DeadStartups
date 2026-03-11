@@ -1,65 +1,81 @@
-import Image from "next/image";
+import fs from "node:fs";
+import path from "node:path";
+import { HomeClient } from "@/components/HomeClient";
+
+export type CompanyEntry = {
+  slug: string;
+  name: string;
+  batch: string;
+  status: string;
+  industry: string;
+  summary: string;
+};
+
+function humanizeSlug(slug: string): string {
+  return slug
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function extractField(content: string, field: string): string {
+  const match = content.match(
+    new RegExp(`\\|\\s*${field}\\s*\\|\\s*(.*?)\\s*\\|`, "i"),
+  );
+  return match?.[1]?.trim() || "—";
+}
+
+function extractSummary(content: string): string {
+  const overviewMatch = content.match(
+    /##\s+Overview\s+([\s\S]*?)(?=\n##\s+|\n#\s+|$)/i,
+  );
+  if (!overviewMatch) return "";
+
+  const cleaned = overviewMatch[1]
+    .replace(/\[\[\d+\]\]\([^)]+\)/g, "")
+    .replace(/\[\d+\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return cleaned.length > 300 ? `${cleaned.slice(0, 297)}…` : cleaned;
+}
+
+function extractTitle(content: string, slug: string): string {
+  const titleMatch = content.match(/^#\s+(.+)$/m);
+  return titleMatch?.[1]?.trim() || humanizeSlug(slug);
+}
+
+function getCompanies(): CompanyEntry[] {
+  const companiesDir = path.join(process.cwd(), "dedcompanies");
+  const files = fs
+    .readdirSync(companiesDir)
+    .filter((f) => f.endsWith(".md"))
+    .sort((a, b) => a.localeCompare(b));
+
+  return files.map((file) => {
+    const slug = file.replace(/\.md$/, "");
+    const raw = fs.readFileSync(path.join(companiesDir, file), "utf8");
+
+    return {
+      slug,
+      name: extractTitle(raw, slug),
+      batch: extractField(raw, "Batch"),
+      status: extractField(raw, "Status"),
+      industry: extractField(raw, "Industry"),
+      summary: extractSummary(raw),
+    };
+  });
+}
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const companies = getCompanies();
+  const totalCompanies = companies.length;
+  const inactiveCount = companies.filter(
+    (c) => c.status.toLowerCase() === "inactive",
+  ).length;
+  const acquiredCount = companies.filter(
+    (c) => c.status.toLowerCase() === "acquired",
+  ).length;
+
+  return <HomeClient companies={companies} />;
 }
